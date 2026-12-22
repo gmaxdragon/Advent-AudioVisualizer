@@ -2,6 +2,7 @@
 <html lang="en">
     <head>
      <meta charset="UTF-8">
+     <meta name="viewport" content="width=device-width, initial-scale=1">
      <title>Advent Audio Visualizer</title>   
      <style>
         body {
@@ -13,16 +14,20 @@
             color: black;
         }
         h1 {
-            font-size: 110px;
-            letter-spacing: 8px;
-            margin-bottom: 0;
+            font-size: clamp(30px, 6vw, 84px);
+            letter-spacing: .04em;
+            line-height: 1.05;
+            margin: 6vh auto 15px;
+            width: 88%;
+            text-wrap: balance;
             transform: skew(-12deg);
             text-shadow: 5px 5px #870000;
         }
 
         p{
-            font-size: 20px;
-            letter-spacing: 6px;
+            font: bold 16px/1.5 Arial, sans-serif;
+            margin: 15px auto;
+            width: 90%;
         }
         canvas {
             display: block;
@@ -30,21 +35,23 @@
             background-color: #e31919;
             border: 5px solid black;
             box-shadow: 12px 12px black;
-            max-width: 90%;
+            max-width: 88%;
+            height: auto;
         }
 
         audio{
             display: block;
             margin: 25px auto;
             filter: invert(1);
+            width: min(88%, 460px);
         }
      </style>
     </head>
     <body>
       <h1>Advent Audio Visualizer for METAL!!!</h1>
-       <p>Metal audio visualizer!!!!</p>
-        <input type="file" id="file" accept="audio/*">
-        <audio id="audio" controls></audio>
+       <p>Press play to hear my track or choose your own audio file.</p>
+        <input type="file" id="file" aria-label="Choose your own audio" accept="audio/*">
+        <audio id="audio" controls preload="metadata" src="new_song.wav"></audio>
         <canvas id="canvas" width="800" height="300"></canvas>
 
         <script>
@@ -53,10 +60,13 @@
             const canvas = document.getElementById("canvas");
             const ctx = canvas.getContext("2d");
             
+            let localTrack;
             file.onchange = () => {
                 if (!file.files.length) return;
 
-                audio.src = URL.createObjectURL(file.files[0]);
+                if (localTrack) URL.revokeObjectURL(localTrack);
+                localTrack = URL.createObjectURL(file.files[0]);
+                audio.src = localTrack;
             };
             let audioCtx;
             let analyzer;
