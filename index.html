@@ -3,8 +3,46 @@
     <head>
      <meta charset="UTF-8">
      <title>Advent Audio Visualizer</title>   
+     <style>
+        body {
+            background: radial-gradient(circle, #ff3030, #850000);
+            min-height: 100vh;
+            margin: 0;
+            text-align: center;
+            font-family: Impact, sans-serif;
+            color: black;
+        }
+        h1 {
+            font-size: 110px;
+            letter-spacing: 8px;
+            margin-bottom: 0;
+            transform: skew(-12deg);
+            text-shadow: 5px 5px #870000;
+        }
+
+        p{
+            font-size: 20px;
+            letter-spacing: 6px;
+        }
+        canvas {
+            display: block;
+            margin: 40px auto;
+            background-color: #e31919;
+            border: 5px solid black;
+            box-shadow: 12px 12px black;
+            max-width: 90%;
+        }
+
+        audio{
+            display: block;
+            margin: 25px auto;
+            filter: invert(1);
+        }
+     </style>
     </head>
     <body>
+      <h1>Advent Audio Visualizer for METAL!!!</h1>
+       <p>Metal audio visualizer!!!!</p>
         <input type="file" id="file" accept="audio/*">
         <audio id="audio" controls></audio>
         <canvas id="canvas" width="800" height="300"></canvas>
@@ -33,7 +71,8 @@
                     source.connect(analyzer);
                     analyzer.connect(audioCtx.destination);
 
-                    analyzer.fftSize = 128;
+                    analyzer.fftSize = 512;
+                    analyzer.smoothingTimeConstant = 0.8;
 
                     data = new Uint8Array(analyzer.frequencyBinCount);
 
@@ -48,19 +87,19 @@
                 ctx.clearRect(0,0, canvas.width, canvas.height);
                 ctx.fillStyle = "black";
 
-                const barWidth = canvas.width / data.length;
+                const bars = data.length / 2;
+                const barWidth = canvas.width / bars;
 
-                for (let i = 0; i < data.length; i++) {
-                    const height = data[i];
+                for (let i=0; i < bars; i++){
+                    const height = (data[i] / 255) * canvas.height;
 
                     ctx.fillRect(
-                        i * barWidth,
+                        Math.floor(i * barWidth),
                         canvas.height - height,
-                        barWidth - 1,
+                        Math.ceil(barWidth) + 1,
                         height
                     );
                 }
-
                 requestAnimationFrame(draw);
             }
         </script>
